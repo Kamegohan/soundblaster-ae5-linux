@@ -36,7 +36,7 @@ lspci -nn | grep -i 1102:0012
 | Ton weg nach Aufnehmen des Headsets, nur Neustart hilft | Statische Entladung / Kabelbewegung → DMA der Karte hängt (`pcm RUNNING`, `hw_ptr` steht) | Wächter startet nur die AE-5 neu (PCI entfernen + neu suchen), PipeWire läuft weiter |
 | Nach so einem Reset stumm, Karte heißt „Sound Blaster Z“ | Nach hartem Reset meldet die Karte eine falsche PCI-Kennung (`1102:0010`) | Treiber-Vorgabe: Modell `ae5`, erkannt über die Codec-Kennung (Patch-Firmware + modprobe-Option) |
 | Kopfhörer stumm / „nicht angeschlossen“ | PipeWires Kopfhörer-Vorlage schaltet `Front` stumm – darüber speist die AE-5 aber ihren Kopfhörerverstärker | Eigenes PipeWire-(ACP-)Profil nur für die AE-5, per udev zugewiesen |
-| Nach einer Pause stumm, obwohl die Karte Daten annimmt | Der DSP schaltet den Ausgang beim Neustart eines Streams stumm; PipeWires Ruhezustand verschärft das | Kein Ruhezustand für die AE-5 + Verstärker-Wächter, der beim Tonstart den Kopfhörerverstärker neu ansteuert |
+| Nach einer Pause stumm, obwohl die Karte Daten annimmt | Der DSP schaltet den Ausgang beim Neustart eines Streams stumm; PipeWires Ruhezustand verschärft das | Kein Ruhezustand für die AE-5 + Verstärker-Wächter, der den Kopfhörerverstärker neu ansteuert, wenn der Stream der Karte neu gestartet wurde |
 
 ## Installation
 

@@ -40,7 +40,7 @@ lspci -nn | grep -i 1102:0012
 | Sound gone after picking up the headset, only a reboot helps | Static discharge / cable movement makes the card's DMA hang (`pcm RUNNING`, `hw_ptr` stuck) | Watchdog restarts only the AE-5 (PCI remove + rescan) while PipeWire keeps running |
 | After such a reset the card is silent and called "Sound Blaster Z" | The card reports a wrong PCI subsystem ID (`1102:0010`) after a hard reset | Driver override: model `ae5`, matched via the codec ID (patch firmware + modprobe option) |
 | Headphones silent / shown as "unplugged" | PipeWire's stock headphone path mutes the `Front` control – but the AE-5 feeds its headphone amp from exactly that control | Own PipeWire (ACP) profile for the AE-5 only, assigned via udev |
-| Silent after a pause, although the card accepts data | The DSP mutes the output when a stream restarts; PipeWire's idle suspend makes it worse | No idle suspend for the AE-5 + an amplifier guard that re-initializes the headphone amp whenever playback starts |
+| Silent after a pause, although the card accepts data | The DSP mutes the output when a stream restarts; PipeWire's idle suspend makes it worse | No idle suspend for the AE-5 + an amplifier guard that re-initializes the headphone amp after the card's stream was restarted |
 
 ## Installation
 

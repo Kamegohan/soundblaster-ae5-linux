@@ -6,7 +6,13 @@
 # ihr Ausgang bleibt aber stumm (Zustand im DSP, von Linux aus nicht sichtbar).
 # Kurzes Umschalten von "Output Select" auf den anderen Ausgang und zurück holt
 # den Ton zurück. Dieses Skript lauscht auf PipeWire-Ereignisse und tut das
-# genau dann, wenn die AE-5-Ausgabe von "nicht spielend" auf RUNNING wechselt.
+# dann, wenn die AE-5-Ausgabe von "nicht spielend" auf RUNNING wechselt UND der
+# Kartenstream seit dem letzten Umschalten wirklich neu gestartet wurde.
+#
+# Die zweite Bedingung ist wichtig: Jedes Umschalten klickt hörbar und startet den
+# Kartenstream mehrfach neu. Fällt das in den Start eines Videos, läuft in Firefox der
+# Ton dem Bild 10-20 s lang um bis zu 0,5 s voraus. Bei bloßer Stille läuft der
+# Kartenstream weiter (kein Ruhezustand), der Verstärker bleibt an – dann ist nichts zu tun.
 
 set -u
 
@@ -54,6 +60,18 @@ sink_state() {
     ae5_sink | awk '{print $2}'
 }
 
+# Startzeitpunkt des laufenden Kartenstreams; leer, wenn er nicht läuft. Ändert sich
+# der Wert, wurde der Stream neu gestartet und der Ausgang kann stumm sein.
+pcm_start() {
+    local card
+    card=$(find_card) || return 0
+    awk '/^state:/{s=$2} /^trigger_time:/{t=$2} END{if (s == "RUNNING") print t}' \
+        "/proc/asound/$card/pcm0p/sub0/status" 2>/dev/null
+}
+
+# Startzeitpunkt, für den der Verstärker zuletzt angesteuert wurde
+amp_start=""
+
 amp_reinit() {
     local card n cur other
     card=$(find_card) || return 0
@@ -64,6 +82,9 @@ amp_reinit() {
     amixer -c "$n" sset 'Output Select' "$other" >/dev/null 2>&1
     sleep 0.15
     amixer -c "$n" sset 'Output Select' "$cur" >/dev/null 2>&1
+    # Das Umschalten startet den Kartenstream selbst neu – erst danach merken
+    sleep 0.5
+    amp_start=$(pcm_start)
     log "$(t "Ton startet – Verstärker neu angesteuert ($cur)." "Sound starting – amplifier re-initialized ($cur).")"
 }
 
@@ -79,7 +100,10 @@ pactl subscribe 2>/dev/null | while read -r line; do
     esac
     state=$(sink_state)
     if [ "$state" = "RUNNING" ] && [ "$last" != "RUNNING" ]; then
-        amp_reinit
+        start=$(pcm_start)
+        if [ -z "$start" ] || [ "$start" != "$amp_start" ]; then
+            amp_reinit
+        fi
     fi
     last=$state
 done
