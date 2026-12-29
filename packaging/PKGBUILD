@@ -3,7 +3,7 @@
 # Sources are taken directly from the repository (one level up).
 
 pkgname=ae5-control
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc="Crash recovery without reboot and a settings app for the Creative Sound BlasterX AE-5"
 url="https://github.com/Kamegohan/soundblaster-ae5-linux"
